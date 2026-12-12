@@ -93,7 +93,7 @@ export default function App() {
     return (
         <div className="app">
             <header className="cabecera">
-                <h1>📂 FileServe</h1>
+                <h1>📂 FileServe - Descarga de Archivos</h1>
                 <p>Sube y descarga tus archivos de forma sencilla</p>
             </header>
 
