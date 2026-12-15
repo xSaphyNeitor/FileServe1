@@ -21,7 +21,7 @@ jobs:
           node-version: 22
 
       - name: Instalar dependencias del frontend
-        run: npm ci
+        run: npm ci --ignore-scripts
         working-directory: fileserve1.client
 
       - name: Lint del frontend

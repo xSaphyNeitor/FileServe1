@@ -114,8 +114,6 @@ export default function App() {
                 onDrop={soltar}
                 onClick={() => inputRef.current?.click()}
             >
-                
-            >
                 <input
                     ref={inputRef}
                     type="file"
