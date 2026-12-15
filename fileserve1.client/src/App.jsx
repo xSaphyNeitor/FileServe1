@@ -54,7 +54,7 @@ export default function App() {
     }
 
     useEffect(() => {
-        cargar();
+        void cargar();
     }, []);
 
     async function subir(archivo) {
@@ -83,7 +83,7 @@ export default function App() {
     function soltar(e) {
         e.preventDefault();
         setArrastrando(false);
-        subir(e.dataTransfer.files[0]);
+        void subir(e.dataTransfer.files[0]);
     }
 
     const visibles = archivos.filter(a =>
@@ -101,10 +101,19 @@ export default function App() {
 
             <div
                 className={`zona ${arrastrando ? 'activa' : ''}`}
+                role="button"
+                tabIndex={0}
+                onKeyDown={e => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        inputRef.current?.click();
+                    }
+                }}
                 onDragOver={e => { e.preventDefault(); setArrastrando(true); }}
                 onDragLeave={() => setArrastrando(false)}
                 onDrop={soltar}
                 onClick={() => inputRef.current?.click()}
+            >
             >
                 <input
                     ref={inputRef}
