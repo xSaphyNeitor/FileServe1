@@ -114,12 +114,13 @@ export default function App() {
                 onDrop={soltar}
                 onClick={() => inputRef.current?.click()}
             >
+                
             >
                 <input
                     ref={inputRef}
                     type="file"
                     hidden
-                    onChange={e => subir(e.target.files[0])}
+                    onChange={e => { void subir(e.target.files[0]); }}
                 />
                 <div className="zona-icono">{subiendo ? '⏳' : '⬆️'}</div>
                 <p className="zona-titulo">
