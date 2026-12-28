@@ -162,3 +162,40 @@
     color: #64748b;
     padding: 1.5rem 0;
 }
+:root {
+    color-scheme: light;
+}
+
+body {
+    color: #1f2937;
+}
+
+.lista-cabecera h2 {
+    color: #111827;
+}
+
+.contador {
+    background: #e2e8f0;
+    color: #334155;
+}
+
+.buscador {
+    background: #ffffff;
+    color: #111827;
+    border: 1px solid #cbd5e1;
+}
+
+    .buscador::placeholder {
+        color: #64748b;
+    }
+
+/* Rendimiento de renderizado */
+.fila {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 82px;
+}
+
+/* Reserva espacio para que la lista no "salte" al cargar (baja el CLS) */
+.lista {
+    min-height: 360px;
+}
