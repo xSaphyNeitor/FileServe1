@@ -1,4 +1,4 @@
-﻿import { useEffect, useRef, useState } from 'react';
+﻿import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 
 function formatearTamano(bytes) {
@@ -19,14 +19,41 @@ function icono(nombre) {
     return '📁';
 }
 
+// Se crea una sola vez: construir un formateador por fila es costoso.
+const formatoFecha = new Intl.DateTimeFormat('es-DO', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+});
+
 function formatearFecha(texto) {
     if (!texto) return '';
     const iso = texto.endsWith('Z') ? texto : texto + 'Z';
-    return new Date(iso).toLocaleString('es-DO', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-    });
+    return formatoFecha.format(new Date(iso));
 }
+
+// memo: una fila solo se vuelve a dibujar si cambian sus datos,
+// no cada vez que se escribe en el buscador o aparece un aviso.
+const Fila = memo(function Fila({ a }) {
+    return (
+        <li className="fila">
+            <span className="fila-icono">{icono(a.nombre)}</span>
+            <div className="fila-info">
+                <span className="fila-nombre">{a.nombre}</span>
+                <span className="fila-detalle">
+                    {formatearTamano(a.tamano)}
+                    {a.fechaSubida && ` · ${formatearFecha(a.fechaSubida)}`}
+                </span>
+            </div>
+            <a
+                className="boton"
+                href={`/api/archivos/${a.id}/descargar`}
+                aria-label={`Descargar ${a.nombre}`}
+            >
+                Descargar
+            </a>
+        </li>
+    );
+});
 
 export default function App() {
     const [archivos, setArchivos] = useState([]);
@@ -36,6 +63,10 @@ export default function App() {
     const [busqueda, setBusqueda] = useState('');
     const [mensaje, setMensaje] = useState(null);
     const inputRef = useRef(null);
+
+    // El filtrado usa una versión "diferida" del texto: escribir en el
+    // buscador sigue siendo fluido aunque la lista sea muy larga.
+    const busquedaDiferida = useDeferredValue(busqueda);
 
     function avisar(tipo, texto) {
         setMensaje({ tipo, texto });
@@ -86,12 +117,14 @@ export default function App() {
         void subir(e.dataTransfer.files[0]);
     }
 
-    const visibles = archivos.filter(a =>
-        a.nombre.toLowerCase().includes(busqueda.toLowerCase())
-    );
+    // useMemo: el filtro solo se recalcula si cambian los archivos o el texto.
+    const visibles = useMemo(() => {
+        const texto = busquedaDiferida.toLowerCase();
+        return archivos.filter(a => a.nombre.toLowerCase().includes(texto));
+    }, [archivos, busquedaDiferida]);
 
     return (
-        <div className="app">
+        <main className="app">
             <header className="cabecera">
                 <h1>📂 FileServe</h1>
                 <p>Sube y descarga tus archivos de forma sencilla</p>
@@ -117,6 +150,7 @@ export default function App() {
                 <input
                     ref={inputRef}
                     type="file"
+                    name="archivo"
                     hidden
                     onChange={e => { void subir(e.target.files[0]); }}
                 />
@@ -133,6 +167,8 @@ export default function App() {
                     <input
                         className="buscador"
                         type="search"
+                        name="busqueda"
+                        aria-label="Buscar archivos por nombre"
                         placeholder="Buscar por nombre..."
                         value={busqueda}
                         onChange={e => setBusqueda(e.target.value)}
@@ -150,23 +186,11 @@ export default function App() {
                 ) : (
                     <ul>
                         {visibles.map(a => (
-                            <li key={a.id} className="fila">
-                                <span className="fila-icono">{icono(a.nombre)}</span>
-                                <div className="fila-info">
-                                    <span className="fila-nombre">{a.nombre}</span>
-                                    <span className="fila-detalle">
-                                        {formatearTamano(a.tamano)}
-                                        {a.fechaSubida && ` · ${formatearFecha(a.fechaSubida)}`}
-                                    </span>
-                                </div>
-                                <a className="boton" href={`/api/archivos/${a.id}/descargar`}>
-                                    Descargar
-                                </a>
-                            </li>
+                            <Fila key={a.id} a={a} />
                         ))}
                     </ul>
                 )}
             </section>
-        </div>
+        </main>
     );
 }
